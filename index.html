@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pass the Plate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, expensive cookbook. Lots of white, few words, confident type
+   IDEA: a bound recipe book with chapters, a plate on each page, and a cook mode you prop against the splashback
+   PICTURE: a flat top-down illustration of each dish on its chapter's tint
+   COLOUR and TYPE: paper white, warm black ink, one saffron accent; Instrument Serif titles, Instrument Sans text
+   LAYOUT: cover with a plate mosaic, contents by chapter, then one-dish spreads (plate, then ingredients beside method) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#13110f);--ink:light-dark(#1b1916,#f2eee8);--soft:light-dark(#6f6a63,#a9a39b);
+--line:light-dark(#ebe6df,#2d2925);--panel:light-dark(#f7f4ef,#1c1916);--acc:light-dark(#a96a08,#e2a23c);
+--breads:light-dark(#efe5d4,#2f271d);--baking:light-dark(#f0ddd6,#33221e);--mains:light-dark(#e9dccb,#2e261d);--sauces:light-dark(#e3e9da,#222a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid var(--line)}
+.brand{font-family:"Instrument Serif",serif;font-size:26px;text-decoration:none}
+.top .sub{color:var(--soft);font-size:14px}
+/* cover */
+.cover{padding:clamp(32px,6vw,72px) 0 clamp(20px,3vw,32px);max-width:720px}
+.cover h1{font-size:clamp(46px,8vw,52px)}
+.cover h1 i{color:var(--acc)}
+.cover p{color:var(--soft);font-size:18px;max-width:32ch;margin:16px 0 26px}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mosaic a{border-radius:14px;overflow:hidden;aspect-ratio:1;display:block}
+.mosaic a:nth-child(1){grid-column:span 2;grid-row:span 2}
+.art{display:block;width:100%;height:100%}
+.searchbox{position:relative;max-width:420px}
+.searchbox svg{position:absolute;left:16px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--soft)}
+.search{width:100%;font:inherit;font-size:16px;padding:0 16px 0 44px;height:52px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+/* contents */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:none;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chapter{padding:34px 0 10px}
+.chapter h2{font-size:34px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
+.chapter h2 span{font-family:"Instrument Sans";font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 22px}
+.card{text-decoration:none;display:block}
+.card .plate{aspect-ratio:4/3;border-radius:16px;overflow:hidden;transition:transform .35s ease}
+.card:hover .plate{transform:scale(1.015)}
+.card h3{font-size:26px;margin:14px 0 4px}
+.meta{color:var(--soft);font-size:14px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.meta span{white-space:nowrap}
+.add{background:var(--panel);border-radius:20px;padding:clamp(22px,4vw,44px);margin:40px 0 0}.add h2{font-size:34px;margin-bottom:8px}.add>p{color:var(--soft);max-width:52ch;margin:0 0 14px}.add ol{margin:0;padding-left:22px;max-width:60ch}.add li{margin:10px 0}
+.empty{color:var(--soft);padding:40px 0;font-size:18px}
+/* recipe */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--soft);font-size:15px;margin:14px 0 6px}
+.hero{aspect-ratio:16/8;border-radius:20px;overflow:hidden}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:end;padding:28px 0 22px;border-bottom:1px solid var(--line)}
+.head .ch{color:var(--acc);font-size:14px;font-weight:600;margin-bottom:8px}
+.head h1{font-size:clamp(40px,6vw,52px)}
+.facts{display:flex;flex-wrap:wrap;gap:0;margin-top:18px}
+.facts div{padding:0 18px;border-left:1px solid var(--line)}
+.facts div:first-child{padding-left:0;border:0}
+.facts small{display:block;color:var(--soft);font-size:13px}
+.facts b{font-weight:500;white-space:nowrap}
+.cook{height:52px;padding:0 24px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.story{font-family:"Instrument Serif",serif;font-style:italic;font-size:22px;line-height:1.4;color:var(--soft);max-width:44ch;padding:26px 0 4px}
+.tabs{display:none}
+.body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);padding:28px 0 20px}
+.body h2{font-size:30px;margin-bottom:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--panel);border-radius:99px;padding:4px}
+.seg button{border:0;background:none;height:38px;min-width:46px;border-radius:99px;font-size:14px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.small{font-size:14px;color:var(--soft)}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{border-bottom:1px solid var(--line)}
+.ing label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 0;cursor:pointer}
+.ing input{appearance:none;width:22px;height:22px;border:1.5px solid var(--line);border-radius:50%;margin:2px 0 0;display:grid;place-items:center}
+.ing input:checked{background:var(--acc);border-color:var(--acc)}
+.ing input:checked::after{content:"";width:8px;height:5px;border:2px solid #fff;border-top:0;border-right:0;rotate:-45deg;translate:0 -1px}
+.ing input:checked+span{color:var(--soft);text-decoration:line-through}
+.q{font-weight:600;white-space:nowrap}
+.ing .sub{border:0;font-family:"Instrument Serif",serif;font-style:italic;font-size:20px;padding:18px 0 2px}
+.link{background:none;border:0;padding:0;min-height:44px;font-size:14px;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:0 0 22px}
+ol.steps li::before{content:counter(s);font-family:"Instrument Serif",serif;font-size:32px;line-height:1;color:var(--acc)}
+.tips{background:var(--panel);border-radius:16px;padding:20px 24px;margin-top:10px}
+.tips h3{font-size:22px;margin-bottom:6px}
+.tips ul{margin:0;padding-left:18px}.tips li{margin:6px 0}
+.src{color:var(--soft);font-size:14px;padding:10px 0 40px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:26px 0 40px;margin-top:30px}
+/* cook mode */
+.cm{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr) auto}
+.cm.on{display:grid}
+.cm header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,18px);border-bottom:1px solid var(--line)}
+.cm header b{font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;flex:none}
+.cm main{overflow:auto;padding:clamp(24px,5vw,60px) max(6vw,20px);display:flex;flex-direction:column;justify-content:center;max-width:860px;margin:0 auto;width:100%}
+.cm .n{color:var(--acc);font-weight:600;font-size:15px;margin-bottom:14px}
+.cm .t{font-family:"Instrument Serif",serif;font-size:clamp(28px,4.4vw,40px);line-height:1.25}
+.timers{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.tbtn{height:48px;padding:0 20px;border-radius:99px;border:1px solid var(--acc);background:none;color:var(--acc);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.cm footer{margin:0;padding:14px max(5vw,18px) 20px;display:flex;gap:12px;align-items:center;border-top:1px solid var(--line)}
+.nav{flex:1;height:56px;border-radius:99px;border:1px solid var(--line);background:none;font-weight:600;font-size:16px}
+.nav.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px;justify-content:center;padding-bottom:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
+.pill{position:fixed;z-index:30;left:50%;translate:-50% 0;bottom:96px;display:none;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 20px;border-radius:99px;box-shadow:0 8px 30px rgb(0 0 0/.25);font-weight:600;font-variant-numeric:tabular-nums}
+.pill.on{display:flex;white-space:nowrap;max-width:calc(100vw - 32px)}.pill.done{background:var(--acc);color:#fff}
+.pill button{height:36px;padding:0 14px;border-radius:99px;border:0;background:rgb(255 255 255/.15);color:inherit;font-size:14px}
+.toast{position:fixed;left:50%;translate:-50% 0;bottom:24px;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.on{opacity:1}
+@media(max-width:860px){
+ .cover{grid-template-columns:minmax(0,1fr);padding-top:28px}
+ .head{grid-template-columns:minmax(0,1fr)}
+ .cook{width:100%;justify-content:center}
+ .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}
+ .facts div{padding:0 14px 0 0;border:0}
+ .hero{aspect-ratio:4/3;margin:0 calc(-1*max(5vw,18px));border-radius:0}
+ .tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:20px 0 0}
+ .tabs button{flex:1;height:52px;border:0;background:none;font-weight:600;color:var(--soft);border-bottom:2px solid transparent}
+ .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+ .body{grid-template-columns:minmax(0,1fr);padding-top:20px}
+ .body>section[hidden]{display:none}
+ .body>section h2{display:none}
+}
+@media(min-width:861px){.body>section[hidden]{display:block}}
+@media(prefers-reduced-motion:reduce){.card .plate{transition:none}.card:hover .plate{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="#">Pass the Plate</a><span class="sub">Our family cookbook</span></div>
+  <div id="app"></div>
+  <footer>Pass the Plate · a family cookbook, one recipe at a time. Each recipe credits who shared it and where it came from.</footer>
+</div>
+<div class="cm" id="cm" role="dialog" aria-modal="true" aria-label="Cook mode">
+  <header><b id="cmTitle"></b><button class="x" id="cmClose" aria-label="Close cook mode">✕</button></header>
+  <main><div class="n" id="cmN"></div><div class="t" id="cmT"></div><div class="timers" id="cmTimers"></div></main>
+  <footer><div style="flex:1"><div class="dots" id="cmDots"></div><div style="display:flex;gap:12px"><button class="nav" id="cmPrev">Back</button><button class="nav go" id="cmNext">Next step</button></div></div></footer>
+</div>
+<div class="pill" id="pill"><span id="pillT"></span><button id="pillX">Stop</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const CH={Breads:"breads",Baking:"baking",Mains:"mains",Sauces:"sauces"};
+const R=[
+{id:"quick-focaccia",title:"Quick and dirty focaccia",ch:"Breads",yield:"Serves 6–8",base:"one 26 × 20 cm tray",prep:"15 min",cook:"25 min",oven:"220°C · 200°C fan",extra:"about 2¾ hr rising and resting",
+ story:"First shown to me working in a bakery, handed over by a rather angry Romanian head baker. I've since found a simple recipe online that works great, and we load it up with our own toppings.",
+ source:{name:"RecipeTin Eats",url:"https://www.recipetineats.com/quick-and-dirty-focaccia/"},
+ ing:[["Dough"],[300,0,"g","bread flour (or plain)"],[3.5,0,"g","instant yeast"],[4.5,0,"g","cooking salt"],[280,0,"ml","very warm water (38–45°C)"],["Our toppings"],[null,0,"","Sun-dried tomatoes"],[null,0,"","Fresh rosemary sprigs"],[null,0,"","Feta, crumbled into chunks"],[null,0,"","Rock salt"],[1.5,0,"tbsp","extra virgin olive oil, plus extra to drizzle"],["For the tin"],[null,0,"","Butter and baking paper"]],
+ steps:["Stir the flour, yeast and salt together, add the warm water and mix until there's no dry flour. It's a thick, sticky batter, not a kneadable dough.","Cover and leave somewhere warm for about 2 hours, until well risen and doubled.","Butter a metal tin about 26 × 20 cm, then press in baking paper with some overhang. Smear ½ tbsp oil over the paper.","Scrape the dough in gently and nudge it towards the corners without knocking the air out.","Drizzle with olive oil, then press the sun-dried tomatoes, rosemary and feta into the dough, dimpling it with your fingertips as you go. Scatter over the rock salt.","Rest for 40 minutes while the oven heats to 220°C (200°C fan).","Bake 25 minutes, turning the tin at 15 minutes, until deep golden.","Lift out by the paper and cool on a rack for 10 minutes."],
+ tips:["Wet, sticky dough is the point. Resist adding flour.","Push the toppings well in so they don't burn on the surface."]},
+{id:"easy-bread-rolls",title:"Easy bread rolls",ch:"Breads",story:"Sandwich for lunch tomorrow, happy days. Oh bugger, we’ve run out of rolls! No dramas. Get this on the go. Easy and yummy as!",yield:"Makes 8",base:"8 rolls",prep:"30 min",cook:"25–30 min",oven:"230°C · 210°C fan",extra:"2 hr rising",
+ source:{name:"BBC Good Food (Barney Desmazery)",url:"https://www.bbcgoodfood.com/recipes/easy-bread-rolls"},
+ ing:[[500,0,"g","strong white bread flour, plus extra for dusting"],[7,0,"g","sachet fast-action yeast"],[1,0,"tsp","white caster sugar"],[2,0,"tsp","fine salt"],[1,0,"tsp","sunflower oil, plus extra for the bench and bowl"],[325,0,"ml","warm water"],["Optional"],[null,0,"","Milk or beaten egg to glaze, and seeds to top"]],
+ steps:["Put the flour, yeast, sugar, salt and oil in a bowl, pour in the warm water and mix with a spatula or your hand into a rough, shaggy dough with no dry flour left. Cover and leave 10 minutes.","Oil the bench and knead for at least 10 minutes until the dough feels tight and springy (or 5 minutes with a dough hook). Ball it up, put it in an oiled bowl and leave about 1 hour, until doubled.","On a lightly floured bench, roll it into a long sausage, halve it, then cut each half into four. Roll each piece into a tight ball and space them out on a floured tray. Cover with a damp tea towel and prove somewhere warm for 40 minutes to an hour, until nearly doubled.","Heat the oven to 230°C (210°C fan). Dust the rolls with a little flour (or glaze and add seeds) and bake 25–30 minutes, until lightly browned and they sound hollow when tapped underneath. Cool on a rack."],
+ tips:[]},
+{id:"crumpets",title:"Crumpets",ch:"Breads",story:"These homemade crumpets are next-level good! I apologise now for ruining shop-bought ones forever more.",yield:"Makes 6",base:"9 cm rings",prep:"5 min",cook:"20 min",extra:"15–30 min resting",
+ source:{name:"RecipeTin Eats",url:"https://www.recipetineats.com/crumpet-recipe/"},
+ ing:[["Batter"],[150,0,"g","plain flour"],[200,0,"ml","warm tap water"],[.5,0,"tsp","cooking salt"],[.5,0,"tsp","white sugar"],[1,0,"tsp","baking powder"],["Yeast"],[1,0,"tsp","instant or active dry yeast"],[1,0,"tbsp","warm water"],["To cook"],[2,0,"tbsp","melted butter or oil"]],
+ steps:["Whisk the flour, water and salt hard for 2 minutes.","Dissolve the yeast in the tablespoon of warm water.","Add the yeast, sugar and baking powder to the batter and whisk 30 seconds.","Cover and leave somewhere very warm for 15–30 minutes, until foamy.","Butter the rings, brush a non-stick pan with butter and sit the rings in it.","Heat the pan on medium-high. A dab of batter should sizzle gently.","Pour about ¼ cup batter into each ring, roughly 1 cm deep.","Cook about 1½ minutes on medium-high until bubbles show, 1 minute on medium, then 2½–4 minutes on medium-low until the top is set.","Take off the rings, flip and give the tops 20–30 seconds for a little colour.","Cool completely on a rack."],
+ tips:["Use both yeast and baking powder.","Start hot, then turn it down so the bottoms don't burn.","Even better the next day: toast, then lots of butter and honey.","Fridge 4 days or freeze 3 months. No rings? Use egg rings or a clean tin can."]},
+{id:"chocolate-cake",title:"Chocolate cake",ch:"Baking",story:"After watching the 1996 hit Matilda one night, we went hunting for a chocolate cake that would please Bruce Bogtrotter and Miss Trunchbull. That greedy little bugger would eat three of these 😆",yield:"8–10 slices",base:"two 22 cm round cakes",prep:"10 min",cook:"35 min",oven:"180°C · 160°C fan",
+ source:{name:"RecipeTin Eats",url:"https://www.recipetineats.com/chocolate-cake/"},
+ ing:[[1.75,0,"cup","plain flour"],[.75,0,"cup","unsweetened cocoa powder"],[1.5,0,"tsp","baking powder"],[1.5,0,"tsp","baking soda"],[2,0,"cup","white sugar (caster is best)"],[1,0,"tsp","salt"],[2,0,"","eggs"],[1,0,"cup","milk"],[.5,0,"cup","vegetable or canola oil"],[2,0,"tsp","vanilla extract"],[1,0,"cup","boiling water"]],
+ steps:["Heat the oven, grease two 22 cm round tins and line the bases with baking paper.","Sift the flour, cocoa, baking powder and soda into a big bowl, then whisk in the sugar and salt.","Add the eggs, milk, oil and vanilla and whisk for about 30 seconds until smooth.","Whisk in the boiling water. The batter ends up very runny, and that's how it should be.","Split between the tins and bake about 35 minutes, until a skewer in the middle comes out clean.","Leave 10 minutes in the tins, turn out onto racks and cool fully before icing."],
+ tips:["The boiling water brings out the chocolate flavour, so don't skip it.","Springform tins can leak with a batter this thin. Butter the seam and put a tray underneath.","One 22 cm tin takes 40–45 min; a bundt about 50 min.","Keeps 5 days airtight. Doesn't freeze well.","Ice with a chocolate buttercream (1.5× a standard batch covers it)."]},
+{id:"banana-bread",title:"Banana bread with oil",ch:"Baking",story:"A staple in this household. Well-travelled, bruised bananas are the best, as the sugars are richer.",yield:"12 slices",base:"one 23 × 13 cm loaf tin",prep:"10 min",cook:"65–70 min",oven:"163°C",
+ source:{name:"Bread Dad",url:"https://breaddad.com/banana-bread-with-oil-no-butter/"},
+ ing:[[3,0,"","large ripe bananas (about 345 g)"],[115,0,"ml","neutral oil"],[2,0,"","large eggs"],[200,0,"g","white sugar"],[240,0,"g","plain flour"],[1,0,"tsp","vanilla extract"],[1,0,"tsp","baking soda"],[1,0,"tsp","baking powder"],[.5,0,"tsp","salt"],["Optional"],[1,0,"tsp","ground cinnamon"],[1,0,"cup","chocolate chips, blueberries or chopped walnuts"]],
+ steps:["Heat the oven to 163°C and grease a loaf tin.","Mash the bananas with a fork and lightly beat the eggs.","In a big bowl, combine the bananas, oil, eggs and sugar.","Stir in everything else with a spoon (no mixer), then fold in any extras.","Pour into the tin and smooth the top.","Bake 65–70 minutes.","Cool 10 minutes in the tin, then on a rack until fully cool."],
+ tips:["No butter needed, so it stays moist for days."]},
+{id:"microwave-mug-cake",title:"Microwave mug cake",ch:"Baking",story:"Want a cake but can’t be arsed to actually make one? Try this. It’s low-key amazing, and probably what microwaves were invented for.",photo:"photos/microwave-mug-cake.jpg",yield:"Serves 1",base:"one big mug",prep:"5 min",cook:"2 min",
+ source:{name:"BBC Good Food (member recipe by cabrioletbird)",url:""},
+ ing:[[4,0,"tbsp","self-raising flour"],[4,0,"tbsp","caster sugar"],[2,0,"tbsp","cocoa powder"],[3,0,"tbsp","milk"],[3,0,"tbsp","vegetable or sunflower oil"],[null,0,"","A few drops of vanilla essence (orange or peppermint work too)"],["Optional"],[2,0,"tbsp","chocolate chips, nuts or raisins"]],
+ steps:["Use the biggest mug you've got so it doesn't overflow. Mix the flour, sugar and cocoa in it.","Add the milk, oil and vanilla and mix until smooth, then stir through any chips, nuts or raisins.","Sit the mug in the middle of the microwave and cook on High for 1½–2 minutes, until it stops rising and feels firm on top."],
+ tips:["Microwaves vary, so check at 1½ minutes."]},
+{id:"beef-massaman-curry",title:"Beef massaman curry",ch:"Mains",story:"Working at a remote lodge in Fiordland, one of Earth’s last truly remote regions, the food delivery by helicopter was the highlight of the week, because it meant our massaman ingredients were inbound. Originally from BBC Good Food, and tweaked for cooking out in the bush.",yield:"Serves 4",base:"4 serves",prep:"15 min",cook:"2 hr 10 min",oven:"200°C, then 180°C · 160°C fan",
+ source:{name:"BBC Good Food (Sarah Cook)",url:"https://www.bbcgoodfood.com/recipes/beef-massaman-curry"},
+ ing:[[85,0,"g","unsalted peanuts"],[400,0,"ml","can coconut milk"],[4,0,"tbsp","massaman curry paste"],[600,0,"g","beef cheek or chuck steak (whatever came in on the chopper), cut into large chunks"],[450,0,"g","waxy potatoes, cut into 2.5 cm chunks"],[1,0,"","onion, cut into thin wedges"],[4,0,"","kaffir lime leaves (fresh from Asian grocers, or dried)"],[1,0,"","cinnamon stick"],[1,0,"tbsp","tamarind paste, or swap for a squeeze of lemon and a little honey"],[1,0,"tbsp","palm or soft light brown sugar"],[1,0,"tbsp","fish sauce"],["To serve"],[1,0,"","red chilli, deseeded and finely sliced"],[null,0,"","Jasmine rice"]],
+ steps:["Heat the oven to 200°C (180°C fan). Toast the peanuts on a tray for about 5 minutes until golden, let them cool a bit and roughly chop. Drop the oven to 180°C (160°C fan).","In a big lidded casserole dish, heat 2 tbsp of the coconut milk (the thick cream off the top is best). Fry the curry paste in it for 1 minute, then add the beef and turn it until it's coated and browned.","Add the rest of the coconut milk plus half a can's worth of water, the potatoes, onion, lime leaves, cinnamon, tamarind (or lemon and honey), sugar, fish sauce and most of the peanuts. Bring to a simmer, cover, and put it in the oven for about 2 hours until the beef is tender.","Top with the sliced chilli and the last of the peanuts and serve from the dish with jasmine rice."],
+ tips:["Bush version: no tamarind out there, so it was brown sugar with lemon and honey. Taste at the end and balance sweet and sour to suit.","Beef cheek can take longer than chuck. Give it extra time until it pulls apart with a spoon.","Freezes well. Dairy-free, egg-free and gluten-free (check your curry paste and fish sauce)."]},
+{id:"spanish-omelette",title:"Spanish omelette",ch:"Mains",story:"Oh my days… a thing of beauty, and delicious 😋 We always have a few stray potatoes in the cupboard and a huge bowl of eggs, so these get made often, and they never last long.",yield:"Serves 3–4",base:"one 24 cm pan",prep:"10 min",cook:"30 min",
+ source:{name:"BBC Good Food (Caroline Hire)",url:"https://www.bbcgoodfood.com/recipes/spanish-omelette"},
+ ing:[[500,0,"g","waxy potatoes, such as Charlotte"],[null,0,"","A knob of butter, plus a little extra"],[2,0,"","small onions, finely sliced"],[1,0,"","red pepper, deseeded and finely chopped"],[8,9,"","eggs"],[25,0,"g","chives"],[null,0,"","Salt and black pepper"]],
+ steps:["Slice the onions finely, chop the pepper (seeds out) and cut the potatoes into slices about ½ cm thick.","Melt a knob of butter in a medium frying pan (about 24 cm) over low heat. Cook the onions gently for 10–15 minutes until they start to colour, then add the pepper for another 5 minutes.","Steam the potatoes for 10–12 minutes until soft. No steamer? Simmer them gently in a pan of boiling water for 8–10 minutes until just cooked, then drain well.","Beat the eggs in a jug with plenty of black pepper and a pinch of salt. Snip in the chives with scissors and stir.","Heat the grill. Add a bit more butter to the frying pan, add the potatoes and pour the egg over. Cook about 15 minutes until nearly set and golden underneath (lift an edge with a fish slice to check). Then slide the pan under the grill, keeping the handle outside, for 1–2 minutes to finish the top."],
+ tips:["Vegetarian and gluten-free.","Good one to cook with older kids, with an adult handling the knives, hot pans and boiling water."]},
+{id:"tartar-sauce",title:"Tartar sauce",ch:"Sauces",story:"Catch a fish or don’t, but make this sauce!! You won’t regret it.",yield:"About 1¼ cups",base:"one batch",prep:"5 min",extra:"15–30 min chilling",
+ source:{name:"Google summary of BBC Good Food and others",url:""},
+ ing:[[1,0,"cup","mayonnaise (220 g)"],[2,3,"tbsp","dill pickles or gherkins, finely chopped (or sweet relish)"],[1,0,"tbsp","capers, drained and finely chopped"],[1,0,"tbsp","fresh dill, parsley or tarragon, finely chopped"],[1,2,"tsp","fresh lemon juice"],[null,0,"","Salt and black pepper, to taste"],["Optional"],[1,0,"tsp","Dijon or wholegrain mustard"],[1,0,"tbsp","shallot or white onion, finely chopped"],[null,0,"","A small pinch of sugar"]],
+ steps:["Finely chop the pickles, capers and herbs. Pat anything wet dry so the sauce doesn't go watery.","Stir everything into the mayo until evenly mixed.","Taste before salting (pickles and capers are already salty), add any extras, then chill 15–30 minutes."],
+ tips:[]}
+];
+const CHAPTERS=Object.keys(CH);
+
+/* ---------- illustrations ---------- */
+function rng(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function seedOf(id){let h=7;for(const c of id)h=(h*31+c.charCodeAt(0))%2147483647;return h||1}
+const sh=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity=".10"/>`;
+function specks(r,n,cx,cy,rad,col,w,h,op){let s="";for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*rad;s+=`<rect x="${(cx+Math.cos(a)*d).toFixed(1)}" y="${(cy+Math.sin(a)*d).toFixed(1)}" width="${w}" height="${h}" rx="1" fill="${col}" opacity="${op}" transform="rotate(${Math.round(r()*180)} ${(cx+Math.cos(a)*d).toFixed(1)} ${(cy+Math.sin(a)*d).toFixed(1)})"/>`}return s}
+const ART={
+"chocolate-cake":r=>`${sh(200,262,120,10)}<rect x="104" y="228" width="192" height="9" rx="4.5" fill="#fbfaf8"/><rect x="190" y="236" width="20" height="20" fill="#ece7e1"/><ellipse cx="200" cy="257" rx="48" ry="6" fill="#fbfaf8"/>
+<rect x="120" y="118" width="160" height="110" rx="8" fill="#3b2018"/><rect x="120" y="160" width="160" height="7" fill="#6e3c28"/><rect x="120" y="196" width="160" height="7" fill="#6e3c28"/>
+<path d="M114 122 q0 -14 14 -14 h144 q14 0 14 14 v6 q-6 0 -8 10 q-3 14 -7 0 q-3 -10 -12 -6 q-6 2 -8 16 q-3 10 -6 0 q-4 -16 -16 -12 q-8 3 -10 12 q-3 8 -6 0 q-6 -14 -20 -12 q-10 2 -12 18 q-3 10 -7 0 q-3 -12 -14 -12 q-10 0 -12 10 q-3 8 -6 0 q-4 -12 -14 -12z" fill="#55291c"/>
+<path d="M130 114 h90" stroke="#8a4a32" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+"quick-focaccia":r=>{let d="";for(let y=0;y<4;y++)for(let x=0;x<6;x++){const cx=105+x*38+(y%2?19:0)+r()*6,cy=100+y*36+r()*6;if(cx<320)d+=`<ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="5" fill="#a86a22" opacity=".55"/><ellipse cx="${cx-1.5}" cy="${cy-1.5}" rx="2.5" ry="1.6" fill="#f7d58c" opacity=".7"/>`}
+ return `${sh(200,262,150,10)}<rect x="58" y="58" width="284" height="196" rx="16" fill="#3a3632"/><rect x="70" y="70" width="260" height="172" rx="22" fill="url(#gF)"/>${d}${specks(r,40,200,156,110,"#fff",3,2.4,.9)}${specks(r,9,200,156,100,"#a8261c",16,11,.95)}${specks(r,10,200,156,100,"#fbfaf4",13,12,1)}${specks(r,14,200,156,100,"#3f6b2e",22,2.5,.95)}`},
+"banana-bread":r=>`${sh(170,254,120,10)}<path d="M70 246 v-64 q0 -66 100 -66 q100 0 100 66 v64z" fill="#8f5226"/><path d="M80 180 q30 -46 90 -46 q60 0 90 46" fill="none" stroke="#b9773f" stroke-width="10" stroke-linecap="round"/><path d="M110 168 q60 -30 120 0" fill="none" stroke="#d79a5d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>
+${[[312,222],[332,180],[300,148]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="#f6e9b4" stroke="#e8cd73" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="#d8bd63" opacity=".6"/>`).join("")}`,
+"crumpets":r=>[[140,120,68],[262,110,58],[210,212,64]].map(([x,y,rad])=>`${sh(x+4,y+10,rad,rad*.9)}<circle cx="${x}" cy="${y}" r="${rad}" fill="#e7bf74" stroke="#c48638" stroke-width="5"/>${(()=>{let s="";for(let i=0;i<34;i++){const a=r()*6.283,d=Math.sqrt(r())*(rad-12);s+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d).toFixed(1)}" r="${(1.6+r()*2.6).toFixed(1)}" fill="#a86c2c" opacity=".7"/>`}return s})()}`).join("")+`<rect x="194" y="196" width="34" height="26" rx="5" fill="#f8e08e" transform="rotate(-12 211 209)"/>`,
+"tartar-sauce":r=>`${sh(196,160,108,104)}<circle cx="190" cy="150" r="104" fill="#fbfaf8" stroke="#e6e0d8" stroke-width="3"/><circle cx="190" cy="150" r="84" fill="#f2ecd6"/>${specks(r,70,190,150,76,"#5f7a35",6,2,.85)}${specks(r,22,190,150,70,"#a9b45e",7,6,.8)}
+<path d="M300 236 a50 50 0 0 1 64 -64 z" fill="#f3d24f" stroke="#e5bb2a" stroke-width="3"/><path d="M308 228 l46 -46" stroke="#f9e79a" stroke-width="3"/>`,
+"beef-massaman-curry":r=>{let c="";for(let i=0;i<9;i++){const a=r()*6.283,d=Math.sqrt(r())*60;const x=200+Math.cos(a)*d,y=150+Math.sin(a)*d;c+=i%2?`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="7" fill="#6a3420" transform="rotate(${Math.round(r()*90)} ${x} ${y})"/>`:`<rect x="${x-12}" y="${y-11}" width="24" height="22" rx="6" fill="#eac27e" transform="rotate(${Math.round(r()*90)} ${x} ${y})"/>`}
+ return `${sh(204,160,112,108)}<circle cx="200" cy="150" r="110" fill="#fbfaf8" stroke="#e6e0d8" stroke-width="3"/><circle cx="200" cy="150" r="90" fill="url(#gC)"/>${c}${specks(r,26,200,150,80,"#d9a45d",8,5,1)}
+${[[170,110],[236,180],[218,108],[160,186]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#d2282a" stroke-width="3.5"/>`).join("")}`},
+"easy-bread-rolls":r=>{let b="";for(let y=0;y<2;y++)for(let x=0;x<4;x++){const cx=110+x*60,cy=118+y*66;b+=`<circle cx="${cx}" cy="${cy}" r="29" fill="url(#gR)"/>${specks(r,10,cx-4,cy-4,16,"#fff",2.5,2.5,.85)}`}
+ return `${sh(200,252,160,10)}<rect x="62" y="70" width="276" height="176" rx="14" fill="#3a3632"/>${b}`},
+"spanish-omelette":r=>`${sh(186,164,116,112)}<rect x="290" y="140" width="96" height="20" rx="10" fill="#2a2724"/><circle cx="186" cy="150" r="112" fill="#34302c"/><circle cx="186" cy="150" r="94" fill="#efc23f"/>
+${[[150,120],[210,176],[176,196],[134,170],[222,110]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="17" ry="13" fill="#f7e19a" opacity=".85"/>`).join("")}${specks(r,40,186,150,86,"#cf3d2c",5,4,.75)}${specks(r,60,186,150,86,"#4a7a2a",9,2,.9)}
+<path d="M186 150 L280 150 A94 94 0 0 0 252 84 Z" fill="#34302c"/>`,
+"microwave-mug-cake":r=>`${sh(200,262,96,9)}<path d="M268 150 h18 q30 0 30 34 q0 34 -30 34 h-18" fill="none" stroke="#f3ede6" stroke-width="16"/><rect x="128" y="124" width="142" height="134" rx="16" fill="#f7f2ec"/>
+${(()=>{let s="";for(let y=0;y<5;y++)for(let x=0;x<6;x++)s+=`<rect x="${140+x*21}" y="${140+y*22}" width="12" height="12" rx="3" fill="none" stroke="#7aa35a" stroke-width="2.2"/>`;return s})()}
+<path d="M130 128 q0 -54 70 -54 q70 0 70 54z" fill="#4a261a"/><path d="M152 104 q22 -20 54 -18" stroke="#6d3a27" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="124" y="122" width="150" height="10" rx="5" fill="#e9d36b"/>`
+};
+const DEFS=`<defs><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecbd66"/><stop offset="1" stop-color="#c88934"/></linearGradient><radialGradient id="gC" cx=".4" cy=".35"><stop offset="0" stop-color="#e08a3a"/><stop offset="1" stop-color="#b85d22"/></radialGradient><radialGradient id="gR" cx=".38" cy=".32"><stop offset="0" stop-color="#ecc07a"/><stop offset="1" stop-color="#b8782f"/></radialGradient></defs>`;
+const art=(r,cls="art")=>r.photo?`<img class="${cls}" src="${esc(r.photo)}" alt="${esc(r.title)}" style="object-fit:cover;object-position:50% 38%;background:var(--${CH[r.ch]})" loading="lazy">`:`<svg class="${cls}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of ${esc(r.title)}" style="background:var(--${CH[r.ch]})">${DEFS}${ART[r.id]?ART[r.id](rng(seedOf(r.id))):""}</svg>`;
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const FR=[[0,""],[.125,"⅛"],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];
+function fmt(n,u){if(u==="g"||u==="ml")return n>=10?String(Math.round(n)):String(Math.round(n*10)/10);
+ const w=Math.floor(n),f=n-w;let b=FR[0];for(const p of FR)if(Math.abs(p[0]-f)<Math.abs(b[0]-f))b=p;const W=b[0]===1?w+1:w;return(W?W:"")+(b[0]===1?"":b[1])||"0"}
+function unit(u,n){if(!u)return"";if(u==="cup")return n>1?" cups":" cup";return u==="g"||u==="ml"?u:" "+u}
+function qty(i,m){const[a,b,u]=i;if(a===null||a===undefined)return"";const A=a*m,B=b?b*m:0;return fmt(A,u)+(B?"–"+fmt(B,u):"")+unit(u,B||A)}
+const times=r=>[r.prep&&r.prep+" prep",r.cook&&r.cook+" cook"].filter(Boolean).join(" · ");
+const app=document.getElementById("app");
+const toastEl=document.getElementById("toast");let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
+
+/* ---------- home ---------- */
+let chap="All",q="";
+function card(r){return`<a class="card" href="#${r.id}"><div class="plate">${art(r)}</div><h3>${esc(r.title)}</h3><div class="meta"><span>${esc(r.yield)}</span><span>${esc(r.cook||r.prep)}</span></div></a>`}
+function results(){
+ const t=q.trim().toLowerCase();
+ const list=R.filter(r=>(chap==="All"||r.ch===chap)&&(!t||(r.title+" "+r.ch+" "+r.ing.map(i=>i[3]||i[0]).join(" ")).toLowerCase().includes(t)));
+ if(!list.length)return`<p class="empty">Nothing matches “${esc(q)}”. Try an ingredient, like eggs or cocoa.</p>`;
+ return CHAPTERS.filter(c=>list.some(r=>r.ch===c)).map(c=>{const rs=list.filter(r=>r.ch===c);
+  return`<section class="chapter" id="ch-${c.toLowerCase()}"><h2>${c}<span>${rs.length} recipe${rs.length>1?"s":""}</span></h2><div class="grid">${rs.map(card).join("")}</div></section>`}).join("")}
+function home(){
+ app.innerHTML=`<section class="cover"><div><h1>A family cookbook, <i>one recipe at a time</i></h1>
+ <p>${R.length} recipes so far, each with the story of who makes it and why. Got one to add? <a href="#add">Pass it on</a>.</p>
+ <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ <input class="search" id="s" type="search" placeholder="Search a dish or ingredient" aria-label="Search recipes" autocomplete="off"></div></div></section>
+ <div class="chips" role="group" aria-label="Chapters">${["All",...CHAPTERS].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===chap}">${c}</button>`).join("")}</div>
+ <div id="res">${results()}</div>
+ <section class="add" id="add"><h2>Add your recipe</h2><p>Every family has the dish everyone asks for. Send yours to Dan and it goes in the book with your name on it.</p>
+ <ol><li><b>Snap or send it.</b> A photo of the recipe card, a screenshot, a link or just typed out. Messy handwriting is fine.</li><li><b>Tell the story.</b> A line or two on where it came from, who taught you, or when it gets made.</li><li><b>Add a photo of the dish</b> if you have one. Optional, but it makes the page.</li></ol></section>`;
+ const s=document.getElementById("s");s.value=q;
+ s.addEventListener("input",()=>{q=s.value;document.getElementById("res").innerHTML=results()});
+ app.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{chap=b.dataset.c;app.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("res").innerHTML=results()}));
+}
+
+/* ---------- recipe ---------- */
+let mult=1,tab="ing";
+function recipe(r){
+ const facts=[["Makes",r.yield],["Prep",r.prep],["Cook",r.cook],["Oven",r.oven],["Plus",r.extra]].filter(f=>f[1]);
+ const src=r.source.url?`<a href="${esc(r.source.url)}">${esc(r.source.name)}</a>`:esc(r.source.name);
+ app.innerHTML=`<a class="back" href="#">← All recipes</a>
+ <div class="hero">${art(r)}</div>
+ <div class="head"><div><div class="ch">${esc(r.ch)} · Shared by ${esc(r.by||"Dan")}</div><h1>${esc(r.title)}</h1>
+ <div class="facts">${facts.map(f=>`<div><small>${f[0]}</small><b>${esc(f[1])}</b></div>`).join("")}</div></div>
+ <button class="cook" id="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start cooking</button></div>
+ <p class="story">${r.story?esc(r.story):"The story behind this one is coming soon."}</p>
+ <div class="tabs" role="tablist"><button role="tab" data-t="ing" aria-selected="${tab==="ing"}">Ingredients</button><button role="tab" data-t="met" aria-selected="${tab==="met"}">Method</button></div>
+ <div class="body"><section id="ing" ${tab==="ing"?"":"hidden"}><h2>Ingredients</h2>
+  <div class="bar"><div class="seg" role="group" aria-label="Batch size">${[.5,1,2,3].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">${m===.5?"½":m}×</button>`).join("")}</div>
+  <button class="link" id="copy">Copy shopping list</button></div>
+  <p class="small">${mult===1?"Makes "+esc(r.base):"Scaled to "+(mult===.5?"half":mult+"×")+" of "+esc(r.base)}</p>
+  <ul class="ing">${r.ing.map(i=>i.length===1?`<li class="sub">${esc(i[0])}</li>`:`<li><label><input type="checkbox"><span>${qty(i,mult)?`<span class="q">${esc(qty(i,mult))}</span> `:""}${esc(i[3])}</span></label></li>`).join("")}</ul></section>
+ <section id="met" ${tab==="met"?"":"hidden"}><h2>Method</h2><ol class="steps">${r.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>
+  ${r.tips.length?`<div class="tips"><h3>Good to know</h3><ul>${r.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}</section></div>
+ <p class="src">Adapted from ${src}.</p>`;
+ app.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{mult=+b.dataset.m;const y=scrollY;recipe(r);scrollTo(0,y)}));
+ app.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.t;const y=scrollY;recipe(r);scrollTo(0,y)}));
+ document.getElementById("go").addEventListener("click",()=>openCook(r));
+ document.getElementById("copy").addEventListener("click",async()=>{
+  const txt=r.title+"\n"+r.ing.map(i=>i.length===1?"\n"+i[0]+":":"- "+[qty(i,mult),i[3]].filter(Boolean).join(" ")).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Shopping list copied")}catch(e){toast("Couldn't copy here, sorry")}});
+}
+
+/* ---------- cook mode ---------- */
+const cm=document.getElementById("cm");let cur=null,si=0,lock=null;
+function parseTimes(s){const out=[],re=/(\d+(?:½)?|½)(?:\s*(?:–|-|to)\s*(\d+(?:½)?))?\s*(hours?|hr|minutes?|min|seconds?)\b/g;let m;
+ const num=x=>x==="½"?.5:x.endsWith("½")?parseFloat(x)+.5:parseFloat(x);
+ while((m=re.exec(s))){const v=num(m[1]),k=m[3][0]==="h"?3600:m[3][0]==="s"?1:60;out.push({sec:Math.round(v*k),label:m[0].replace(/\s+/g," ")})}
+ if(/\ban hour\b/.test(s)&&!out.length)out.push({sec:3600,label:"1 hour"});
+ return out.filter((t,i,a)=>t.sec>0&&a.findIndex(x=>x.sec===t.sec)===i)}
+function drawStep(){const s=cur.steps[si];
+ document.getElementById("cmN").textContent=`Step ${si+1} of ${cur.steps.length}`;
+ document.getElementById("cmT").textContent=s;
+ document.getElementById("cmTimers").innerHTML=parseTimes(s).map(t=>`<button class="tbtn" data-s="${t.sec}" data-l="${esc(t.label)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Timer · ${esc(t.label)}</button>`).join("");
+ document.getElementById("cmDots").innerHTML=cur.steps.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join("");
+ document.getElementById("cmPrev").disabled=si===0;
+ document.getElementById("cmNext").textContent=si===cur.steps.length-1?"Finish":"Next step";
+ document.querySelectorAll(".tbtn").forEach(b=>b.addEventListener("click",()=>startTimer(+b.dataset.s,b.dataset.l)));}
+async function openCook(r){cur=r;si=0;document.getElementById("cmTitle").textContent=r.title;drawStep();cm.classList.add("on");document.body.style.overflow="hidden";
+ try{lock=await navigator.wakeLock.request("screen")}catch(e){lock=null}}
+function closeCook(){cm.classList.remove("on");document.body.style.overflow="";try{lock&&lock.release()}catch(e){}lock=null}
+document.getElementById("cmClose").addEventListener("click",closeCook);
+document.getElementById("cmPrev").addEventListener("click",()=>{if(si>0){si--;drawStep()}});
+document.getElementById("cmNext").addEventListener("click",()=>{if(si<cur.steps.length-1){si++;drawStep()}else{closeCook();toast("Enjoy!")}});
+document.addEventListener("keydown",e=>{if(!cm.classList.contains("on"))return;if(e.key==="Escape")closeCook();if(e.key==="ArrowRight")document.getElementById("cmNext").click();if(e.key==="ArrowLeft")document.getElementById("cmPrev").click()});
+let tx=null;cm.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+cm.addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>60)document.getElementById(d<0?"cmNext":"cmPrev").click()});
+
+/* ---------- timer ---------- */
+const pill=document.getElementById("pill"),pillT=document.getElementById("pillT");let tEnd=0,tLab="",tInt=null,actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.3);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.3)})}catch(e){}}
+function startTimer(sec,label){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ tEnd=Date.now()+sec*1000;tLab=label;pill.classList.add("on");pill.classList.remove("done");clearInterval(tInt);tick();tInt=setInterval(tick,250)}
+function tick(){const left=Math.max(0,Math.round((tEnd-Date.now())/1000));const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;
+ pillT.textContent=(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")+" · "+tLab;
+ if(!left){clearInterval(tInt);pill.classList.add("done");pillT.textContent="Time's up · "+tLab;beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+document.getElementById("pillX").addEventListener("click",()=>{clearInterval(tInt);pill.classList.remove("on","done")});
+
+/* ---------- routing ---------- */
+function route(){const r=R.find(x=>x.id===location.hash.slice(1));
+ if(r){mult=1;tab="ing";recipe(r);scrollTo(0,0)}else{home();const t=document.getElementById(location.hash.slice(1));t?t.scrollIntoView():scrollTo(0,0)}}
+window.addEventListener("hashchange",()=>{if(cm.classList.contains("on"))closeCook();route()});
+route();
+}
+</script>
+</body>
+</html>
